@@ -320,20 +320,21 @@ func getNewLapPassword(cmd *cobra.Command) (newPassword string, err error) {
 		}
 		log.Infof("generated Password: %s", newPassword)
 		fmt.Printf("generated Password: %s\n", newPassword)
-	} else {
-		newPassword, _ = cmd.Flags().GetString("new-password")
-		if newPassword == "" {
-			newPassword = os.Getenv("LDAP_NEW_PASSWORD")
-			if newPassword != "" {
-				log.Debugf("use new password from env: %s", newPassword)
-			}
+		return
+	}
+
+	newPassword, _ = cmd.Flags().GetString("new-password")
+	if newPassword == "" {
+		newPassword = os.Getenv("LDAP_NEW_PASSWORD")
+		if newPassword != "" {
+			log.Debugf("use new password from env: %s", newPassword)
 		}
-		if newPassword == "" {
-			fmt.Printf("Change password for %s\n", targetDN)
-			newPassword, err = enterNewPassword()
-			if err != nil {
-				return
-			}
+	}
+	if newPassword == "" {
+		fmt.Printf("Change password for %s\n", targetDN)
+		newPassword, err = enterNewPassword()
+		if err != nil {
+			return
 		}
 	}
 	return

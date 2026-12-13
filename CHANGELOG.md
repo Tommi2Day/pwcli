@@ -1,5 +1,12 @@
 # Changelog pwcli
 
+## [v3.1.1 - 2026-12-13]
+### Changed
+- update dependencies
+- use Go1.27
+### Fixed
+- fix linter issues
+
 ## [v3.1.0 - 2026-10-04]
 ### New
 - add `awssm` command to manage AWS Secrets Manager secrets, mirroring `vault`

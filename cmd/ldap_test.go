@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/go-ldap/ldap/v3"
+	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -24,6 +25,40 @@ const LdapTestUserPassword = testID
 const LdapTestUser2DN = "cn=test2,ou=Users," + LdapBaseDn
 const LdapTestUser2Password = "test2"
 const LdapNewPassword = "newpassword"
+
+func TestGetNewLapPassword(t *testing.T) {
+	tests := []struct {
+		name         string
+		flagPassword string
+		envPassword  string
+		want         string
+	}{
+		{
+			name:         "flag takes precedence over environment",
+			flagPassword: "flag-password",
+			envPassword:  "env-password",
+			want:         "flag-password",
+		},
+		{
+			name:        "environment is used when flag is empty",
+			envPassword: "env-password",
+			want:        "env-password",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Setenv("LDAP_NEW_PASSWORD", tt.envPassword)
+			cmd := &cobra.Command{}
+			cmd.Flags().String("new-password", tt.flagPassword, "")
+			cmd.Flags().Bool("generate", false, "")
+
+			got, err := getNewLapPassword(cmd)
+			require.NoError(t, err)
+			assert.Equal(t, tt.want, got)
+		})
+	}
+}
 
 var sshkey = `ssh-rsa AAAAB3NzaC1yc2EAABBDAQABAFFBAQDX9uIBEySOR6tASa4RIgUo6TTOi+o3hIWkxJGlfajHQY9f73LONotAPKgDfEdvrvY+0
 pW3zXe3pmr4GhQzP2c1EMYmwVdkkQLtn/FHFICLHCyihN2byMe14v4iv1em6XXLqVB7cbxi2XKHHfa50tqgeEJTIRVbFVht9WCdHQ9VUvwnCUda6wDt3E1q+
